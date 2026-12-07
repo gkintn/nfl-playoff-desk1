@@ -556,6 +556,38 @@ tr.ranking-row:hover{background:#1d2731}
  .panel{padding:11px}
 }
 
+
+/* Research views: tiebreakers, clinching, history and team comparison */
+.research-view{display:none;max-width:1720px;margin:0 auto}
+.research-view.active{display:block}
+.research-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:10px 0 14px}
+.research-toolbar select{min-width:150px}
+.research-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.research-card{background:#172437;border:1px solid #304258;border-radius:7px;padding:12px;min-width:0}
+.research-card h3{font-size:.86rem;margin-bottom:7px;color:#e8eef6}
+.research-card p,.research-card li{font-size:.72rem;color:#b8c5d4;line-height:1.5}
+.research-card ul{padding-left:17px;margin-top:7px}
+.research-table-wrap{overflow-x:auto}
+.research-table{min-width:620px}
+.research-table td,.research-table th{padding:9px 8px}
+.research-muted{font-size:.68rem;color:#91a2b7}
+.stat-value{font-family:"IBM Plex Mono",monospace;font-weight:800;color:#f0bf62;white-space:nowrap}
+.stat-positive{color:#78dfb6}.stat-negative{color:#f3a19b}
+.team-compare-selects{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.team-compare-side{display:flex;gap:8px;align-items:center;min-width:180px}
+.team-compare-side select{flex:1;min-width:135px}
+.team-compare-head{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:center;margin-bottom:12px}
+.team-compare-head>div{background:#1b2b40;border:1px solid #344b64;border-radius:6px;padding:10px;text-align:center}
+.team-compare-head .team-logo{width:34px;height:34px}
+.history-bars{display:flex;align-items:flex-end;gap:4px;height:120px;padding:10px 3px 0;border-bottom:1px solid #405166}
+.history-bar{flex:1;min-width:5px;position:relative;background:#568cba;border-radius:3px 3px 0 0;opacity:.88}
+.history-bar:hover{opacity:1;background:#e0a344}
+.history-bar span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font:600 .55rem "IBM Plex Mono",monospace;color:#dce6f1;white-space:nowrap}
+.history-labels{display:flex;justify-content:space-between;gap:5px;color:#91a2b7;font-size:.58rem;margin-top:5px}
+.tiebreak-step{display:flex;gap:9px;padding:8px 0;border-top:1px solid #304258;font-size:.72rem;color:#c4d0de}
+.tiebreak-step b{color:#f0bf62;min-width:18px}
+@media(max-width:760px){.team-compare-head{grid-template-columns:1fr}.research-card{padding:10px}}
+
 </style>
 </head>
 <body>
@@ -564,7 +596,7 @@ tr.ranking-row:hover{background:#1d2731}
   <div>
     <div class="brand-eyebrow">THE POSTSEASON DESK  /  2026–27 NFL SEASON</div>
     <h1>NFL PLAYOFF RACE</h1>
-    <div class="subtitle">Standings, playoff odds, clinching scenarios and the road to January.</div>
+    <div class="subtitle">Standings, playoff probabilities, clinching scenarios and the road to January · 3,000-run simulation model</div>
     <div class="sync-status"><span class="sync-dot"></span><span id="syncStatusText">Synced through Week 11 Sunday (CIN @ WAS MNF tonight)</span></div>
   </div>
   <div class="controls">
@@ -573,6 +605,10 @@ tr.ranking-row:hover{background:#1d2731}
     <button id="btnBracketView" onclick="switchView('bracket')">Playoff Bracket</button>
     <button id="btnDraftView" onclick="switchView('draft')">Draft Order (1–32)</button>
     <button id="btnRankingsView" onclick="switchView('rankings')"><span aria-hidden="true" style="margin-right:5px;">📊</span>Team Rankings</button>
+    <button id="btnClinchingView" onclick="switchView('clinching')">Clinching</button>
+    <button id="btnTiebreakersView" onclick="switchView('tiebreakers')">Tiebreakers</button>
+    <button id="btnHistoryView" onclick="switchView('history')">Odds History</button>
+    <button id="btnCompareView" onclick="switchView('compare')">Team Compare</button>
     <button onclick="simRest('chalk')">Sim Favorites</button>
     <button onclick="simRest('random')">Coin Flips</button>
     <button class="accent-btn" onclick="saveScenarioSnapshot()">+ Save Scenario</button>
@@ -674,6 +710,48 @@ tr.ranking-row:hover{background:#1d2731}
     </div>
     <div id="rankingDescription" class="subtitle" style="margin:0 0 10px;">Higher rating = stronger team.</div>
     <div style="overflow-x:auto;"><table><thead id="rankingsHead"></thead><tbody id="rankingsBody"></tbody></table></div>
+  </div>
+</div>
+
+<!-- CLINCHING SCENARIOS VIEW -->
+<div id="clinchingView" class="research-view">
+  <div class="panel">
+    <div class="panel-header"><div><strong>Clinching Scenarios</strong><div class="subtitle">Division, playoff-berth and No. 1 seed paths based on the current results and selected game outcomes.</div></div><span class="tag div">32 Teams</span></div>
+    <div class="research-toolbar"><span class="research-muted">Select a team to open its schedule and full playoff dashboard.</span><select id="clinchingConfSelect" onchange="renderClinchingView()"><option value="ALL">All Teams</option><option value="AFC">AFC</option><option value="NFC">NFC</option></select></div>
+    <div id="clinchingGrid" class="research-grid"></div>
+  </div>
+</div>
+
+<!-- TIEBREAKER EXPLAINER VIEW -->
+<div id="tiebreakersView" class="research-view">
+  <div class="panel">
+    <div class="panel-header"><div><strong>Tiebreaker Center</strong><div class="subtitle">See which current records are tied, which club is placed first, and the rule currently deciding the order.</div></div><span class="tag div">NFL Procedure</span></div>
+    <div class="research-toolbar"><span class="research-muted">A team order marked unresolved is provisional, not an official NFL tiebreak result.</span><select id="tiebreakerConfSelect" onchange="renderTiebreakers()"><option value="AFC">AFC</option><option value="NFC">NFC</option></select></div>
+    <div id="tiebreakerContent"></div>
+    <div class="research-card" style="margin-top:14px"><h3>NFL tiebreaker sequence (regular-season standings)</h3><div class="tiebreak-step"><b>1</b><span>Head-to-head result or sweep, where applicable.</span></div><div class="tiebreak-step"><b>2</b><span>Division record for division ties; conference record for wild-card ties.</span></div><div class="tiebreak-step"><b>3</b><span>Record in common games (minimum four for wild-card comparisons).</span></div><div class="tiebreak-step"><b>4</b><span>Strength of victory, then strength of schedule.</span></div><div class="tiebreak-step"><b>5</b><span>Later NFL criteria include combined conference/all-team rankings, net points, net touchdowns and ultimately a coin toss. Those later criteria are not yet calculated by this site.</span></div><p style="margin-top:8px">Multi-team ties have additional reduction and restart rules. The explainer identifies the implemented deciding rule and flags ties the available data cannot settle.</p></div>
+  </div>
+</div>
+
+<!-- PLAYOFF ODDS HISTORY VIEW -->
+<div id="historyView" class="research-view">
+  <div class="panel">
+    <div class="panel-header"><div><strong>Playoff Odds History</strong><div class="subtitle">Local history of how each team's simulated playoff probability changes as you edit game outcomes.</div></div><span class="tag div">Saved on This Device</span></div>
+    <div class="research-toolbar"><select id="historyTeamSelect" onchange="renderOddsHistory()"></select><span id="historyCount" class="research-muted"></span></div>
+    <div id="historyChart"></div>
+  </div>
+</div>
+
+<!-- TEAM COMPARISON VIEW -->
+<div id="compareView" class="research-view">
+  <div class="panel">
+    <div class="panel-header"><div><strong>Team Statistical Comparison</strong><div class="subtitle">Traditional per-game production and advanced efficiency metrics. Stats refresh from public NFL data feeds.</div></div><span id="teamStatsStatus" class="tag">Loading stats…</span></div>
+    <div class="research-toolbar team-compare-selects">
+      <div class="team-compare-side"><label for="compareTeamA" class="research-muted">Team A</label><select id="compareTeamA" onchange="renderTeamComparison()"></select></div>
+      <div class="team-compare-side"><label for="compareTeamB" class="research-muted">Team B</label><select id="compareTeamB" onchange="renderTeamComparison()"></select></div>
+      <button onclick="syncTeamStats(true)">↻ Refresh Stats</button>
+    </div>
+    <div id="teamComparisonContent"></div>
+    <p class="research-muted" style="margin-top:12px">EPA = Expected Points Added. Offensive EPA/play: higher is better. Defensive EPA/play allowed: lower is better. Missing values are left blank rather than estimated. Sources: <a href="https://github.com/nflverse/nflverse-data/releases/tag/stats_team" target="_blank" rel="noopener">nflverse team stats</a> and <a href="https://themarginsports.com/data/" target="_blank" rel="noopener">The Margin team EPA feed</a>.</p>
   </div>
 </div>
 
@@ -920,7 +998,8 @@ function teamLogo(code, extraClass = "team-logo") {
 
 const ESPN_CODE_MAP = {
   WSH: "WAS",
-  JAC: "JAX"
+  JAC: "JAX",
+  LA: "LAR"
 };
 
 const STORAGE_KEY = "nfl_2026_playoff_sim_pro_v3";
@@ -937,8 +1016,12 @@ let focusedTeam = "";
 let bracketPicks = {};
 let customRatings = {};
 let oddsHistory = [];
+let teamStatsData = {};
+let teamStatsLastUpdated = "";
+let teamStatsStatus = "Waiting for data feeds";
 let standingsMode = "seeds";
-let currentView = "season"; // 'season' | 'bracket' | 'draft'
+let currentView = "season"; // season, bracket, draft, rankings, clinching, tiebreakers, history, compare
+const SIMULATION_COUNT = 3000;
 
 let cachedStandings = null;
 let cachedSimStats = {}; // teamCode -> { makePct, byePct, divPct, wcPct, missPct }
@@ -975,7 +1058,7 @@ function loadState() {
     if (typeof saved.selectedWeek === "number") selectedWeek = saved.selectedWeek;
     if (typeof saved.focusedTeam === "string" && BASE_TEAMS[saved.focusedTeam]) focusedTeam = saved.focusedTeam;
     if (saved.customRatings && typeof saved.customRatings === "object") customRatings = saved.customRatings;
-    if (Array.isArray(saved.oddsHistory)) oddsHistory = saved.oddsHistory.slice(-12);
+    if (Array.isArray(saved.oddsHistory)) oddsHistory = saved.oddsHistory.slice(-80);
   } catch (e) {}
 }
 
@@ -1028,6 +1111,99 @@ async function syncHistoricalGames(manual = false) {
     historicalGamesLoaded = false;
     if (manual && statusEl) statusEl.textContent = "Historical tiebreaker data unavailable; unresolved ties will be flagged";
     console.warn("Historical NFL results unavailable for tiebreakers:", error);
+  }
+}
+
+function parseCSVRows(csvText) {
+  const lines = csvText.trim().split(/\r?\n/);
+  if (lines.length < 2) return [];
+  const parseLine = line => {
+    const out = []; let value = "", quoted = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"' && line[i + 1] === '"' && quoted) { value += '"'; i++; }
+      else if (ch === '"') quoted = !quoted;
+      else if (ch === ',' && !quoted) { out.push(value); value = ""; }
+      else value += ch;
+    }
+    out.push(value); return out;
+  };
+  const headers = parseLine(lines[0]).map(h => h.trim());
+  return lines.slice(1).filter(Boolean).map(line => {
+    const cells = parseLine(line), row = {};
+    headers.forEach((h, i) => row[h] = cells[i] ?? "");
+    return row;
+  });
+}
+
+function firstNumeric(row, names) {
+  for (const name of names) {
+    const value = Number(row?.[name]);
+    if (row?.[name] !== undefined && row[name] !== "" && Number.isFinite(value)) return value;
+  }
+  return null;
+}
+
+async function syncTeamStats(manual = false) {
+  const statusEl = document.getElementById("teamStatsStatus");
+  if (manual && statusEl) statusEl.textContent = "Refreshing…";
+  let epaLoaded = false, traditionalLoaded = false;
+  const next = {};
+  try {
+    const epaResponse = await fetch("https://themarginsports.com/v1/nfl/team-epa.json", { cache: "no-store" });
+    if (!epaResponse.ok) throw new Error("EPA feed unavailable");
+    const epaPayload = await epaResponse.json();
+    (epaPayload.rows || []).forEach(row => {
+      const code = normalizeTeamCode(row.team);
+      if (!BASE_TEAMS[code]) return;
+      next[code] ||= {};
+      Object.assign(next[code], {
+        offEpa: firstNumeric(row, ["off_epa_play"]), defEpa: firstNumeric(row, ["def_epa_play"]),
+        passEpa: firstNumeric(row, ["off_pass_epa_play"]), defPassEpa: firstNumeric(row, ["def_pass_epa_play"]),
+        rushEpa: firstNumeric(row, ["off_rush_epa_play"]), defRushEpa: firstNumeric(row, ["def_rush_epa_play"]),
+        offSuccess: firstNumeric(row, ["off_success_rate"]), defSuccess: firstNumeric(row, ["def_success_rate"]),
+        epaThroughWeek: firstNumeric(row, ["through_week"]), epaAsOf: row.as_of || epaPayload.as_of || ""
+      });
+    });
+    epaLoaded = Object.keys(next).length >= 28;
+  } catch (err) { console.warn("Team EPA feed unavailable:", err); }
+
+  try {
+    const statsUrl = "https://github.com/nflverse/nflverse-data/releases/download/stats_team/stats_team_reg_2026.csv";
+    const statsResponse = await fetch(statsUrl, { cache: "no-store" });
+    if (!statsResponse.ok) throw new Error("NFLverse team summary feed unavailable");
+    const csv = await statsResponse.text();
+    const rows = parseCSVRows(csv);
+    rows.forEach(row => {
+      const code = normalizeTeamCode(row.team || row.team_abbr);
+      if (!BASE_TEAMS[code]) return;
+      const games = firstNumeric(row, ["games", "games_played", "gp"]) || 0;
+      const passYds = firstNumeric(row, ["passing_yards", "pass_yards", "pass_yds"]);
+      const rushYds = firstNumeric(row, ["rushing_yards", "rush_yards", "rush_yds"]);
+      next[code] ||= {};
+      Object.assign(next[code], {
+        games, passYds, rushYds,
+        points: firstNumeric(row, ["points", "points_scored", "pts"]),
+        pointsAllowed: firstNumeric(row, ["points_allowed", "opp_points", "def_points"]),
+        totalYards: firstNumeric(row, ["total_yards", "yards", "off_yards"]) ?? ((passYds !== null && rushYds !== null) ? passYds + rushYds : null),
+        yardsAllowed: firstNumeric(row, ["total_yards_allowed", "yards_allowed", "opp_yards"]),
+        turnovers: firstNumeric(row, ["turnovers", "giveaways"]) ?? ((firstNumeric(row, ["interceptions"]) ?? 0) + (firstNumeric(row, ["fumbles_lost", "rushing_fumbles_lost"]) ?? 0)),
+        sacks: firstNumeric(row, ["def_sacks", "sacks"]),
+        thirdDownPct: firstNumeric(row, ["third_down_pct", "third_down_conversion_rate", "third_down_rate"]),
+        redZonePct: firstNumeric(row, ["red_zone_td_pct", "redzone_td_pct", "red_zone_pct"])
+      });
+    });
+    traditionalLoaded = Object.values(next).filter(x => x.games > 0 || Number.isFinite(x.passYds) || Number.isFinite(x.rushYds)).length >= 24;
+  } catch (err) { console.warn("NFLverse team stats feed unavailable:", err); }
+
+  teamStatsData = next;
+  teamStatsLastUpdated = new Date().toISOString();
+  teamStatsStatus = epaLoaded && traditionalLoaded ? "EPA + team stats loaded" : epaLoaded ? "EPA loaded · team totals unavailable" : traditionalLoaded ? "Team totals loaded · EPA unavailable" : "Live stats feed unavailable";
+  if (statusEl) statusEl.textContent = teamStatsStatus;
+  if (currentView === "compare") renderTeamComparison();
+  if (manual) {
+    const headerStatus = document.getElementById("syncStatusText");
+    if (headerStatus) headerStatus.textContent = teamStatsStatus;
   }
 }
 
@@ -1221,18 +1397,27 @@ function renderUIOnly() {
   renderGames();
   if (currentView === "bracket" && cachedStandings) renderBracket(cachedStandings);
   if (currentView === "draft" && cachedStandings) renderDraftOrder(cachedStandings);
+  if (currentView === "rankings" && cachedStandings) renderTeamRankings();
+  if (currentView === "clinching" && cachedStandings) renderClinchingView();
+  if (currentView === "tiebreakers" && cachedStandings) renderTiebreakers();
+  if (currentView === "history") renderOddsHistory();
+  if (currentView === "compare") renderTeamComparison();
 }
 
 function recomputeAndRender() {
   const effective = getEffectivePicks();
   cachedStandings = computeStandings(effective);
-  const simOut = runMonteCarlo(450);
+  const simOut = runMonteCarlo(SIMULATION_COUNT);
   cachedSimStats = simOut.teamStats;
   cachedGameSwings = simOut.gameSwings;
   cachedGameOutcomeOdds = simOut.gameOutcomeOdds || {};
-  if (!oddsHistory.some(s => s.week === selectedWeek)) {
-    oddsHistory.push({ week: selectedWeek, odds: Object.fromEntries(Object.entries(cachedSimStats).map(([code, st]) => [code, st.makePct])) });
-    oddsHistory = oddsHistory.slice(-12);
+  const oddsSnapshot = Object.fromEntries(Object.entries(cachedSimStats).map(([code, st]) => [code, st.makePct]));
+  const lastSnapshot = oddsHistory[oddsHistory.length - 1];
+  const picksKey = Object.keys(effective).sort().map(id => `${id}:${effective[id]}`).join("|");
+  const changed = !lastSnapshot || lastSnapshot.picksKey !== picksKey || Object.keys(oddsSnapshot).some(code => oddsSnapshot[code] !== lastSnapshot.odds?.[code]);
+  if (changed) {
+    oddsHistory.push({ timestamp: new Date().toISOString(), week: selectedWeek, picks: Object.keys(effective).length, picksKey, odds: oddsSnapshot });
+    oddsHistory = oddsHistory.slice(-80);
     saveState();
   }
   cachedRootAgainst = {};
@@ -1566,7 +1751,7 @@ function computeRootAgainstList(targetCode) {
     for (const g of openGames) {
       const diff = (getTeamRating(g.home) + 35) - getTeamRating(g.away);
       const homeWinProb = 1 / (1 + Math.pow(10, -diff / 400));
-      simPicks[g.id] = Math.random() < homeWinProb ? "home" : "away";
+      simPicks[g.id] = stableUniform(`root|${g.id}|${i}`) < homeWinProb ? "home" : "away";
     }
 
     const res = computeStandings(simPicks);
@@ -2049,8 +2234,17 @@ function computeStandings(effectivePicks) {
   return { AFC: rankConf("AFC"), NFC: rankConf("NFC") };
 }
 
-/* Monte Carlo Engine: Tracks #1 Seed, Div, WC, Miss (#4) & Game Swing Leverage (#5) */
-function runMonteCarlo(sims = 450) {
+/* Common-random-number Monte Carlo: identical game-level random draws are reused
+   every time the user changes a pick. This removes click-to-click sampling noise. */
+function stableUniform(key) {
+  let hash = 2166136261;
+  for (let i = 0; i < key.length; i++) { hash ^= key.charCodeAt(i); hash = Math.imul(hash, 16777619); }
+  hash += hash << 13; hash ^= hash >>> 7; hash += hash << 3; hash ^= hash >>> 17; hash += hash << 5;
+  return (hash >>> 0) / 4294967296;
+}
+
+/* Monte Carlo Engine: 3,000 reproducible season simulations. */
+function runMonteCarlo(sims = SIMULATION_COUNT) {
   const counts = {};
   Object.keys(BASE_TEAMS).forEach(k => {
     counts[k] = { make: 0, bye: 0, div: 0, wc: 0 };
@@ -2077,7 +2271,7 @@ function runMonteCarlo(sims = 450) {
     for (const g of openGames) {
       const diff = (getTeamRating(g.home) + 35) - getTeamRating(g.away);
       const homeWinProb = 1 / (1 + Math.pow(10, -diff / 400));
-      simPicks[g.id] = Math.random() < homeWinProb ? 'home' : 'away';
+      simPicks[g.id] = stableUniform(`${g.id}|${i}`) < homeWinProb ? 'home' : 'away';
     }
 
     const res = computeStandings(simPicks);
@@ -2253,22 +2447,21 @@ function renderStandingsTables() {
   });
 }
 
-/* View Switcher (Season / Bracket / Draft Order) */
+/* View Switcher */
 function switchView(viewName) {
   currentView = viewName;
   document.getElementById("seasonView").style.display = viewName === "season" ? "grid" : "none";
-  document.getElementById("bracketView").classList.toggle("active", viewName === "bracket");
-  document.getElementById("draftView").classList.toggle("active", viewName === "draft");
-  document.getElementById("rankingsView").classList.toggle("active", viewName === "rankings");
-
-  document.getElementById("btnSeasonView").classList.toggle("active", viewName === "season");
-  document.getElementById("btnBracketView").classList.toggle("active", viewName === "bracket");
-  document.getElementById("btnDraftView").classList.toggle("active", viewName === "draft");
-  document.getElementById("btnRankingsView").classList.toggle("active", viewName === "rankings");
-
+  const viewIds = { bracket: "bracketView", draft: "draftView", rankings: "rankingsView", clinching: "clinchingView", tiebreakers: "tiebreakersView", history: "historyView", compare: "compareView" };
+  Object.entries(viewIds).forEach(([key, id]) => document.getElementById(id).classList.toggle("active", viewName === key));
+  const buttonIds = { season: "btnSeasonView", bracket: "btnBracketView", draft: "btnDraftView", rankings: "btnRankingsView", clinching: "btnClinchingView", tiebreakers: "btnTiebreakersView", history: "btnHistoryView", compare: "btnCompareView" };
+  Object.entries(buttonIds).forEach(([key, id]) => document.getElementById(id).classList.toggle("active", viewName === key));
   if (viewName === "bracket" && cachedStandings) renderBracket(cachedStandings);
   if (viewName === "draft" && cachedStandings) renderDraftOrder(cachedStandings);
   if (viewName === "rankings" && cachedStandings) renderTeamRankings();
+  if (viewName === "clinching" && cachedStandings) renderClinchingView();
+  if (viewName === "tiebreakers" && cachedStandings) renderTiebreakers();
+  if (viewName === "history") renderOddsHistory();
+  if (viewName === "compare") { populateComparisonSelectors(); renderTeamComparison(); }
 }
 
 /* 32-Team Live NFL Draft Order (#6) */
@@ -2435,12 +2628,146 @@ function renderBracket(standings) {
   `;
 }
 
+function renderClinchingView() {
+  const grid = document.getElementById("clinchingGrid");
+  if (!grid || !cachedStandings) return;
+  const filter = document.getElementById("clinchingConfSelect")?.value || "ALL";
+  const rows = ["AFC", "NFC"].filter(conf => filter === "ALL" || filter === conf).flatMap(conf => cachedStandings[conf]);
+  grid.innerHTML = rows.map(team => {
+    const odds = cachedSimStats[team.code]?.makePct ?? 0;
+    const scenarios = computeClinchScenarios(team.code);
+    return `<div class="research-card" onclick="setFocusedTeam('${team.code}');switchView('season')" style="cursor:pointer;border-left:3px solid ${BASE_TEAMS[team.code].color}">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px">${teamLogo(team.code)}<div><h3 style="margin:0">${team.name} <span class="research-muted">${team.code}</span></h3><div class="research-muted">${team.conf} ${team.div} · Seed #${team.seed} · ${team.w}-${team.l}${team.t ? '-'+team.t : ''}</div></div><strong class="stat-value" style="margin-left:auto">${formatPlayoffOdds(team.code, odds)}</strong></div>
+      ${scenarios.map(line => `<p style="margin:4px 0">${line}</p>`).join("")}
+    </div>`;
+  }).join("");
+}
+
+function renderTiebreakers() {
+  const host = document.getElementById("tiebreakerContent");
+  if (!host || !cachedStandings) return;
+  const conf = document.getElementById("tiebreakerConfSelect")?.value || "AFC";
+  const teams = cachedStandings[conf] || [];
+  const groups = new Map();
+  teams.forEach(team => {
+    const key = `${team.w}-${team.l}-${team.t}`;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(team);
+  });
+  const ties = [...groups.entries()].filter(([, group]) => group.length > 1);
+  if (!ties.length) {
+    host.innerHTML = `<div class="research-card"><h3>No current ${conf} record ties</h3><p>Every team currently has a distinct overall record, so no standings tiebreaker is needed.</p></div>`;
+    return;
+  }
+  host.innerHTML = ties.map(([record, group]) => {
+    const ordered = [...group].sort((a,b) => a.seed - b.seed);
+    const leader = ordered[0];
+    const reason = leader.tbReason || ordered.find(t => t.tbReason)?.tbReason || "Tiebreaking order is not separately identified by the current standings calculation.";
+    const unresolved = /unresolved|not loaded|not verified|provisional/i.test(reason);
+    return `<div class="research-card" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h3>${conf} teams tied at ${record.replaceAll('-', '–')}</h3><span class="tag ${unresolved ? '' : 'div'}">${unresolved ? 'Needs verification' : 'Tiebreak applied'}</span></div>
+      <p style="margin-bottom:8px">${unresolved ? 'The current order is only a deterministic display order; it should not be treated as an official tiebreak result.' : `<strong>${leader.name}</strong> is listed first because: ${reason}.`}</p>
+      <div class="research-table-wrap"><table class="research-table"><thead><tr><th>Order</th><th>Team</th><th>Seed</th><th>Division</th><th>Division record</th><th>Conference record</th></tr></thead><tbody>${ordered.map((t,i)=>`<tr><td>${i+1}</td><td class="team-cell">${teamLogo(t.code)} ${t.name}</td><td>#${t.seed}</td><td>${t.div}</td><td>${t.divW}-${t.divL}${t.divT?'-'+t.divT:''}</td><td>${t.confW}-${t.confL}${t.confT?'-'+t.confT:''}</td></tr>`).join('')}</tbody></table></div>
+    </div>`;
+  }).join("");
+}
+
+function renderOddsHistory() {
+  const select = document.getElementById("historyTeamSelect");
+  const host = document.getElementById("historyChart");
+  if (!select || !host) return;
+  if (!select.options.length) {
+    const codes = Object.keys(BASE_TEAMS).sort((a,b)=>BASE_TEAMS[a].name.localeCompare(BASE_TEAMS[b].name));
+    select.innerHTML = codes.map(code=>`<option value="${code}">${code} — ${BASE_TEAMS[code].name}</option>`).join("");
+    select.value = focusedTeam || "NE";
+  }
+  const code = select.value || "NE";
+  const entries = oddsHistory.filter(s => Number.isFinite(s.odds?.[code]));
+  document.getElementById("historyCount").textContent = `${entries.length} saved changes · ${SIMULATION_COUNT.toLocaleString()} simulations per update`;
+  if (!entries.length) {
+    host.innerHTML = '<div class="research-card"><h3>No history yet</h3><p>As you change game outcomes, the site will save a snapshot whenever a team’s playoff probability changes. History is stored in this browser.</p></div>';
+    return;
+  }
+  const max = Math.max(100, ...entries.map(e=>e.odds[code]));
+  host.innerHTML = `<div class="research-card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h3>${BASE_TEAMS[code].name} playoff probability</h3><strong class="stat-value">${entries[entries.length-1].odds[code]}%</strong></div>
+    <div class="history-bars">${entries.map((entry,i)=>`<div class="history-bar" style="height:${Math.max(2,entry.odds[code]/max*100)}%" title="${new Date(entry.timestamp||Date.now()).toLocaleString()} · ${entry.odds[code]}% · ${entry.picks ?? 0} outcomes set"><span>${entry.odds[code]}%</span></div>`).join('')}</div>
+    <div class="history-labels"><span>${new Date(entries[0].timestamp||Date.now()).toLocaleDateString()}</span><span>Most recent →</span></div></div>
+    <div class="research-table-wrap" style="margin-top:12px"><table class="research-table"><thead><tr><th>Saved</th><th>Week tab</th><th>Game outcomes set</th><th>Playoff odds</th></tr></thead><tbody>${entries.slice(-20).reverse().map(e=>`<tr><td>${new Date(e.timestamp||Date.now()).toLocaleString()}</td><td>Week ${e.week}</td><td>${e.picks ?? '—'}</td><td class="stat-value">${e.odds[code]}%</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+function populateComparisonSelectors() {
+  const a = document.getElementById("compareTeamA"), b = document.getElementById("compareTeamB");
+  if (!a || !b || a.options.length) return;
+  const codes = Object.keys(BASE_TEAMS).sort((x,y)=>BASE_TEAMS[x].name.localeCompare(BASE_TEAMS[y].name));
+  const options = codes.map(code=>`<option value="${code}">${code} — ${BASE_TEAMS[code].name}</option>`).join("");
+  a.innerHTML = options; b.innerHTML = options;
+  a.value = focusedTeam || "NE"; b.value = a.value === "BUF" ? "NE" : "BUF";
+}
+
+function statDisplay(value, digits=1, suffix="") {
+  return value === null || value === undefined || !Number.isFinite(Number(value)) ? "—" : `${Number(value).toFixed(digits)}${suffix}`;
+}
+
+function getObservedScoreStats(teamCode) {
+  const totals = { points: 0, pointsAllowed: 0, scoreGames: 0 };
+  const addGame = (away, home, awayScore, homeScore) => {
+    if (awayScore === null || homeScore === null || !Number.isFinite(awayScore) || !Number.isFinite(homeScore)) return;
+    if (away === teamCode) { totals.points += awayScore; totals.pointsAllowed += homeScore; totals.scoreGames++; }
+    if (home === teamCode) { totals.points += homeScore; totals.pointsAllowed += awayScore; totals.scoreGames++; }
+  };
+  (historicalGames || []).forEach(g => addGame(g.away, g.home, Number(g.awayScore), Number(g.homeScore)));
+  SCHEDULE.forEach(g => {
+    const result = officialResults[g.id];
+    if (result && result.status === "FINAL") addGame(g.away, g.home, Number(result.awayScore), Number(result.homeScore));
+  });
+  return totals;
+}
+
+function renderTeamComparison() {
+  const host = document.getElementById("teamComparisonContent");
+  if (!host) return;
+  populateComparisonSelectors();
+  const codeA = document.getElementById("compareTeamA")?.value || "NE";
+  const codeB = document.getElementById("compareTeamB")?.value || "BUF";
+  const a = { ...(teamStatsData[codeA] || {}), ...getObservedScoreStats(codeA) };
+  const b = { ...(teamStatsData[codeB] || {}), ...getObservedScoreStats(codeB) };
+  const metrics = [
+    { section:"Offense", label:"Points per game", get:x=>x.scoreGames?x.points/x.scoreGames:null, fmt:v=>statDisplay(v,1) },
+    { section:"Offense", label:"Total yards per game", get:x=>x.totalYards!==null&&x.games?x.totalYards/x.games:null, fmt:v=>statDisplay(v,1) },
+    { section:"Offense", label:"Passing yards per game", get:x=>x.passYds!==null&&x.games?x.passYds/x.games:null, fmt:v=>statDisplay(v,1) },
+    { section:"Offense", label:"Rushing yards per game", get:x=>x.rushYds!==null&&x.games?x.rushYds/x.games:null, fmt:v=>statDisplay(v,1) },
+    { section:"Offense", label:"Offensive EPA per play", get:x=>x.offEpa, fmt:v=>statDisplay(v,3) },
+    { section:"Offense", label:"Passing EPA per play", get:x=>x.passEpa, fmt:v=>statDisplay(v,3) },
+    { section:"Offense", label:"Rushing EPA per play", get:x=>x.rushEpa, fmt:v=>statDisplay(v,3) },
+    { section:"Offense", label:"Offensive success rate", get:x=>x.offSuccess, fmt:v=>v===null||v===undefined?"—":statDisplay(v*100,1,"%") },
+    { section:"Defense", label:"Points allowed per game", get:x=>x.scoreGames?x.pointsAllowed/x.scoreGames:null, fmt:v=>statDisplay(v,1) },
+    { section:"Defense", label:"Yards allowed per game", get:x=>x.yardsAllowed!==null&&x.games?x.yardsAllowed/x.games:null, fmt:v=>statDisplay(v,1) },
+    { section:"Defense", label:"Defensive EPA allowed per play", get:x=>x.defEpa, fmt:v=>statDisplay(v,3) },
+    { section:"Defense", label:"Pass EPA allowed per play", get:x=>x.defPassEpa, fmt:v=>statDisplay(v,3) },
+    { section:"Defense", label:"Rush EPA allowed per play", get:x=>x.defRushEpa, fmt:v=>statDisplay(v,3) },
+    { section:"Defense", label:"Opponent success rate", get:x=>x.defSuccess, fmt:v=>v===null||v===undefined?"—":statDisplay(v*100,1,"%") },
+    { section:"Other", label:"Turnovers per game", get:x=>x.turnovers!==null&&x.games?x.turnovers/x.games:null, fmt:v=>statDisplay(v,2) },
+    { section:"Other", label:"Defensive sacks per game", get:x=>x.sacks!==null&&x.games?x.sacks/x.games:null, fmt:v=>statDisplay(v,2) },
+    { section:"Other", label:"Third-down conversion rate", get:x=>x.thirdDownPct, fmt:v=>v===null||v===undefined?"—":statDisplay(v*100,1,"%") },
+    { section:"Other", label:"Red-zone TD rate", get:x=>x.redZonePct, fmt:v=>v===null||v===undefined?"—":statDisplay(v*100,1,"%") }
+  ];
+  const sections = ["Offense","Defense","Other"];
+  const rows = sections.map(section=>`<tr><th colspan="3" style="background:#1d2d41;color:#f0bf62">${section}</th></tr>`+metrics.filter(m=>m.section===section).map(m=>{
+    const av=m.get(a), bv=m.get(b);
+    return `<tr><td>${m.label}</td><td class="stat-value">${m.fmt(av)}</td><td class="stat-value">${m.fmt(bv)}</td></tr>`;
+  }).join("")).join("");
+  host.innerHTML = `<div class="team-compare-head"><div>${teamLogo(codeA)}<h3>${BASE_TEAMS[codeA].name}</h3><p class="research-muted">${a.scoreGames || a.games ? `${a.scoreGames || a.games} games in source` : 'Traditional stats unavailable'}</p></div><div><strong style="color:#f0bf62">VS</strong><p class="research-muted">2026 regular season</p></div><div>${teamLogo(codeB)}<h3>${BASE_TEAMS[codeB].name}</h3><p class="research-muted">${b.scoreGames || b.games ? `${b.scoreGames || b.games} games in source` : 'Traditional stats unavailable'}</p></div></div>
+    <div class="research-table-wrap"><table class="research-table"><thead><tr><th>Metric</th><th>${codeA}</th><th>${codeB}</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="research-muted" style="margin-top:9px">Data status: ${teamStatsStatus}${teamStatsLastUpdated ? ` · checked ${new Date(teamStatsLastUpdated).toLocaleString()}` : ''}. A dash means the feed did not supply that field.</p>`;
+}
+
 function init() {
   loadState();
   populateTeamDropdown();
+  populateComparisonSelectors();
   recomputeAndRender();
   syncHistoricalGames(false);
   syncLiveScores(false);
+  syncTeamStats(false);
   setInterval(() => syncLiveScores(false), 60000);
 }
 
