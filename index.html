@@ -1,3 +1,13 @@
+
+
+
+
+
+
+
+
+
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,7 +18,7 @@
   <meta name="theme-color" content="#14243a" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Advent+Pro:wght@400;500;600;700;800&family=Aldrich&family=Amaranth:wght@400;700&family=Arbutus+Slab&family=Lora:wght@400;500;600;700&family=Philosopher:wght@400;700&family=Roboto:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Advent+Pro:wght@400;500;600;700;800&family=Aldrich&family=Lora:wght@400;500;600;700&family=Philosopher:wght@400;700&family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
   <style>
 
 :root{
@@ -620,6 +630,270 @@ button,.week-tab,.week-tabs button,.ranking-tabs button{font-family:var(--font-n
 .tag,.tb-badge,.conf-badge,.team-cell .tb-badge{font-family:var(--font-data)!important}
 .scenario-line,.research-card p,.research-card li,.tiebreak-step,.research-muted,.intel-title{font-family:var(--font-data)!important}
 .footer-note{font-family:var(--font-footer)!important}
+
+
+/* =========================================================
+   EDITORIAL REDESIGN — restrained sports publication style
+   Flat surfaces, clear hierarchy, fewer decorative effects.
+   ========================================================= */
+:root{
+  --bg:#f2f1ed;
+  --card:#ffffff;
+  --card-solid:#f7f7f4;
+  --card-elevated:#eeefec;
+  --card-hover:#e9ecef;
+  --border:#d9dcdf;
+  --border-strong:#b8c0c8;
+  --text:#17212b;
+  --text-soft:#46515d;
+  --muted:#737e88;
+  --afc:#a83d3a;
+  --nfc:#285c88;
+  --accent:#276a54;
+  --gold:#ad8546;
+  --font-title:"Philosopher",Georgia,serif;
+  --font-brand:"Advent Pro",Arial,sans-serif;
+  --font-team:"Aldrich",Arial,sans-serif;
+  --font-body:"Lora",Georgia,serif;
+  --font-ui:"Roboto",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{
+  background:var(--bg)!important;
+  color:var(--text)!important;
+  padding:0 0 36px!important;
+  line-height:1.45;
+  font-family:var(--font-ui)!important;
+  -webkit-font-smoothing:antialiased;
+}
+/* Masthead and navigation are deliberately separated by a rule. */
+header{
+  width:100%;max-width:none!important;
+  margin:0 auto 20px!important;
+  padding:22px max(24px,calc((100vw - 1600px)/2)) 0!important;
+  display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;
+  background:#121b24!important;color:#f4f5f6!important;
+  border:0!important;border-bottom:3px solid #ad8546!important;
+  border-radius:0!important;box-shadow:none!important;overflow:visible;
+}
+header:before{display:none!important}
+header>div:first-child{flex:1 1 100%;min-width:0;padding-bottom:3px}
+.brand-eyebrow{
+  color:#c7aa78!important;font-family:var(--font-brand)!important;
+  font-size:.72rem!important;font-weight:700!important;
+  letter-spacing:.17em!important;margin-bottom:7px!important;
+}
+h1{
+  color:#fff!important;font-family:var(--font-title)!important;
+  font-size:clamp(2rem,3.2vw,2.75rem)!important;
+  font-weight:700!important;letter-spacing:-.025em!important;
+  line-height:1.02!important;
+}
+header .subtitle{
+  color:#b8c2cb!important;font-family:var(--font-body)!important;
+  font-size:.82rem!important;margin-top:8px!important;
+}
+.sync-status{
+  display:inline-flex;margin-top:10px!important;padding:3px 0!important;
+  background:transparent!important;border:0!important;border-radius:0!important;
+  color:#c1d2c9!important;font-family:var(--font-ui)!important;
+  font-size:.68rem!important;font-weight:500!important;
+}
+.sync-dot{box-shadow:none!important;animation:none!important}
+.controls{
+  flex:1 1 100%;width:100%;max-width:none!important;
+  display:flex;align-items:center;gap:0!important;flex-wrap:wrap;
+  padding:9px 0 0;margin-top:2px;border-top:1px solid #34404a;
+}
+.controls button{
+  min-height:35px;padding:8px 11px!important;margin:0 3px 0 0;
+  color:#d3dbe2!important;background:transparent!important;
+  border:0!important;border-bottom:2px solid transparent!important;
+  border-radius:0!important;box-shadow:none!important;
+  font-family:var(--font-ui)!important;font-size:.72rem!important;
+  font-weight:600!important;letter-spacing:.015em;
+  transform:none!important;transition:color .12s,border-color .12s!important;
+}
+.controls button:hover{color:#fff!important;background:#202c37!important;border-color:transparent!important}
+.controls button.active{
+  color:#fff!important;background:transparent!important;
+  border-bottom-color:#c7a46b!important;box-shadow:none!important;
+}
+.controls button.accent-btn{
+  margin-left:auto;background:#c5a36d!important;color:#17212b!important;
+  border:1px solid #c5a36d!important;padding:7px 12px!important;
+}
+.controls button.accent-btn:hover{background:#d7ba8c!important}
+.controls button[onclick^="sync"]{order:20;margin-left:8px;border:1px solid #46525d!important}
+.controls button[onclick^="simRest"]{order:21}
+.controls button[onclick^="resetPicks"]{order:22}
+.controls button.accent-btn{order:23}
+.controls button[id^="btn"]{order:1}
+#btnRankingsView span{display:none!important}
+.snapshots-bar,.layout,.alt-view-container,.research-view,.footer-note{
+  max-width:1600px!important;margin-left:auto!important;margin-right:auto!important;
+}
+.snapshots-bar{
+  background:#fff!important;border:1px solid var(--border)!important;
+  border-radius:2px!important;box-shadow:none!important;
+}
+.layout{
+  grid-template-columns:minmax(285px,.88fr) minmax(500px,1.5fr) minmax(285px,.88fr)!important;
+  gap:14px!important;align-items:start;
+}
+.panel{
+  background:var(--card)!important;border:1px solid var(--border)!important;
+  border-radius:2px!important;box-shadow:none!important;
+  padding:14px!important;min-width:0;
+}
+.panel-header{
+  border-bottom:1px solid var(--border)!important;
+  padding-bottom:10px!important;margin-bottom:12px!important;
+}
+.panel-header strong,h2,h3{
+  color:var(--text)!important;font-family:var(--font-title)!important;
+  font-weight:700!important;letter-spacing:-.01em!important;
+}
+.panel-header strong{font-size:1.02rem!important}
+.subtitle,.research-muted{color:var(--muted)!important;font-family:var(--font-body)!important}
+.conf-badge{
+  padding:3px 0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;font-family:var(--font-ui)!important;
+  font-size:.68rem!important;letter-spacing:.11em!important;
+}
+.afc-badge{color:var(--afc)!important}.nfc-badge{color:var(--nfc)!important}
+.division-toggle button,.week-tab,.ranking-tabs button{
+  border-radius:2px!important;box-shadow:none!important;
+  font-family:var(--font-ui)!important;
+}
+button,select{
+  border-radius:2px!important;box-shadow:none!important;
+  font-family:var(--font-ui)!important;transform:none!important;
+}
+button:hover,select:hover{transform:none!important}
+table{color:var(--text)!important;font-family:var(--font-ui)!important;border-collapse:collapse}
+th{
+  color:#6d7883!important;font-family:var(--font-ui)!important;
+  font-size:.61rem!important;font-weight:700!important;
+  letter-spacing:.08em!important;border-bottom:1px solid var(--border);
+}
+td{color:#27323d!important;border-top:1px solid #e7e9ea!important;padding:8px 5px!important}
+tr.standings-row:hover{background:#f2f5f7!important}
+tr.standings-row.focused-team{background:#eaf0f4!important;box-shadow:inset 3px 0 #476d8b!important}
+tr.playoff-line td{border-bottom:1px solid #b79a6d!important}
+.seed,.rank-number{color:#596775!important;font-family:var(--font-ui)!important;font-weight:700!important}
+.seed.top{color:#9a7136!important}
+.team-cell,.team-cell *{font-family:var(--font-team)!important;font-size:.78rem!important;letter-spacing:.01em}
+.team-logo{filter:none!important}
+.tag,.tb-badge,.conf-badge,.wk-pill,.final-pill,.live-pill,.swing-pill{
+  border-radius:2px!important;box-shadow:none!important;font-family:var(--font-ui)!important;
+}
+.tag{background:#eef0f1!important;color:#4f5b66!important;border:1px solid #d9dee1!important}
+.tag.div{background:#edf3ef!important;color:#28634e!important;border:1px solid #cbdcd2!important}
+.tb-badge{background:#f4efe5!important;color:#785b2d!important;border:1px solid #dfd0b3!important}
+.odds-pill{border-radius:2px!important;font-family:var(--font-ui)!important;font-weight:700!important}
+.odds-high{background:#e9f1ed!important;color:#236348!important}
+.odds-mid{background:#edf0f2!important;color:#40505e!important}
+.odds-low{background:#f5eae9!important;color:#984642!important}
+.focus-banner{
+  background:#172632!important;color:#fff!important;
+  border:0!important;border-left:3px solid #b4935e!important;
+  border-radius:0!important;box-shadow:none!important;
+}
+.focus-title{font-family:var(--font-title)!important;color:#fff!important}
+.focus-banner .subtitle{color:#b7c3cc!important}
+.focus-badge{border-radius:2px!important}
+.seed-dist-box{background:#223542!important;border:1px solid #3a4b56!important;border-radius:2px!important}
+.seed-bar-track{border-radius:0!important}
+.intel-card{
+  background:#f8f8f5!important;border:1px solid #e0e3e4!important;
+  border-top:1px solid #e0e3e4!important;border-radius:2px!important;
+  box-shadow:none!important;
+}
+.intel-title{color:#566c7c!important;font-family:var(--font-ui)!important}
+.scenario-line{color:#4d5964!important;font-family:var(--font-body)!important}
+.sos-pill{background:#f0f2f2!important;border:1px solid #dce0e1!important;color:#43515d!important;border-radius:2px!important}
+.root-against-panel{background:#f7f3eb!important;border:1px solid #e2d6c2!important;border-radius:2px!important}
+.root-against-title{color:#785b2d!important}
+.rival-chip{background:#fff!important;border:1px solid #dce0e2!important;border-left:3px solid var(--rival-color,#7b8791)!important;border-radius:2px!important;box-shadow:none!important}
+.rival-chip:hover{background:#f7f8f8!important;transform:none!important}
+.week-tabs{border-bottom:1px solid var(--border)!important;gap:2px!important}
+.week-tab{background:transparent!important;color:#596775!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important}
+.week-tab.active{background:transparent!important;color:#17212b!important;border-bottom-color:#a9854c!important;font-weight:800!important}
+.games-grid{gap:8px!important}
+.game-card,.matchup-box{
+  background:#fff!important;border:1px solid #dce0e2!important;
+  border-radius:2px!important;box-shadow:none!important;
+}
+.game-card{padding:9px!important;gap:6px!important}
+.game-card:hover{border-color:#9daab3!important;box-shadow:none!important}
+.game-card.final-game{background:#f4f5f3!important}
+.game-meta{color:#78838d!important;font-family:var(--font-ui)!important}
+.wk-pill{background:#eef0f1!important;color:#53606b!important}
+.final-pill{background:#eaf2ed!important;color:#28654d!important}
+.live-pill{background:#f5e9e8!important;color:#984b46!important}
+.team-btn{
+  background:#fff!important;color:#1e2a34!important;
+  border:1px solid #e0e4e6!important;border-left:3px solid var(--team-color,#8a969f)!important;
+  border-radius:2px!important;font-family:var(--font-brand)!important;
+  font-size:.9rem!important;font-weight:600!important;
+}
+.team-btn:not(:disabled):hover{background:#f3f6f7!important;border-color:#b6c1c8!important;transform:none!important}
+.team-btn.selected{background:#eaf2ed!important;color:#205d46!important;border-color:#a9c8b7!important}
+.team-btn.final-win{background:#edf2ef!important;color:#285b46!important;border-color:#c3d5ca!important}
+.team-btn.loser{opacity:.48}
+.tie-btn{border-radius:2px!important}
+.alt-view-container,.research-view{max-width:1600px!important}
+.research-grid{gap:8px!important}
+.research-card{
+  background:#fff!important;border:1px solid var(--border)!important;
+  border-radius:2px!important;box-shadow:none!important;padding:13px!important;
+}
+.research-card h3{font-family:var(--font-title)!important;color:var(--text)!important}
+.research-card p,.research-card li{color:#53606b!important;font-family:var(--font-body)!important}
+.research-muted{color:#74808a!important}
+.research-table td,.research-table th{padding:9px 8px!important}
+.stat-value,.rating-value,.rank-number,.odds,.odds-pill,.impact-badge,.sos-pill,
+.research-table th,.research-table td,table th,table td,.history-bar span,.history-labels,
+.seed-dist-labels,.pick-preview{font-family:var(--font-ui)!important;font-variant-numeric:tabular-nums}
+.stat-value{color:#243c50!important;font-weight:700!important}
+.stat-positive{color:#286a50!important}.stat-negative{color:#a04440!important}
+.team-compare-head>div{background:#f5f6f5!important;border:1px solid #dce0e2!important;border-radius:2px!important}
+.team-compare-head h3{font-family:var(--font-team)!important;color:var(--text)!important}
+.history-bars{border-bottom:1px solid #cbd1d5!important}
+.history-bar{background:#6c8ca2!important;border-radius:0!important}
+.history-bar:hover{background:#b08c52!important}
+.rating-drawer{background:#f6f7f6!important;border:1px solid #dce0e2!important;border-radius:2px!important}
+.rating-drawer summary,.rating-row{color:#42515e!important}
+.rating-value{color:#40596c!important}
+.division-heading{color:#506b80!important;border-top:1px solid #dce0e2!important}
+.ranking-bar{background:#e5e8e9!important;border-radius:0!important}
+.ranking-bar span{background:#7895a8!important;border-radius:0!important}
+.rank-conf{background:#edf0f2!important;color:#465664!important;border-radius:2px!important}
+.footer-note{color:#7c858d!important;font-family:var(--font-ui)!important;font-size:.66rem!important}
+/* Keep explanatory text in one family and avoid decorative footer/navigation fonts. */
+.subtitle,.research-card p,.research-card li,.scenario-line,.tiebreak-step,.research-muted{font-family:var(--font-body)!important}
+.controls button,.week-tab,.division-toggle button,.tag,.tb-badge,.conf-badge,.game-meta,.footer-note{font-family:var(--font-ui)!important}
+.brand-eyebrow,.team-btn{font-family:var(--font-brand)!important}
+/* Responsive layout */
+@media(max-width:1250px){
+  .layout{grid-template-columns:1fr 1fr!important}
+  .layout>.panel:nth-child(2){grid-column:1/-1;grid-row:1}
+  .layout>.panel:nth-child(1){grid-column:1;grid-row:2}
+  .layout>.panel:nth-child(3){grid-column:2;grid-row:2}
+}
+@media(max-width:760px){
+  header{padding:18px 14px 0!important;margin-bottom:12px!important}
+  .controls{overflow-x:auto;flex-wrap:nowrap;padding-bottom:8px}
+  .controls button{white-space:nowrap;flex:none}
+  .controls button.accent-btn{margin-left:4px}
+  body{padding-bottom:24px!important}
+  .layout{grid-template-columns:1fr!important;margin:0 10px!important}
+  .layout>.panel:nth-child(n){grid-column:1;grid-row:auto}
+  .alt-view-container,.research-view,.snapshots-bar{margin-left:10px!important;margin-right:10px!important}
+  .panel{padding:11px!important}
+}
 
 </style>
 </head>
@@ -2808,6 +3082,3 @@ init();
 </script>
 </body>
 </html>
-
-
-
