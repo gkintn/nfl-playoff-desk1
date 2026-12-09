@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#14243a" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Advent+Pro:wght@400;500;600;700;800&family=Aldrich&family=Amaranth:wght@400;700&family=Arbutus+Slab&family=Lora:wght@400;500;600;700&family=Philosopher:wght@400;700&family=Roboto:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
 
 :root{
@@ -221,7 +221,7 @@ tr.ranking-row:hover{background:#1c2b3e}
  --accent:#62b99b;
  --gold:#c9a15b;
 }
-*{font-family:,Philosopher,sans-serif}
+*{font-family:Arial,Helvetica,sans-serif}
 body{
  background:#0d1116;
  color:var(--text);
@@ -587,6 +587,39 @@ tr.ranking-row:hover{background:#1d2731}
 .tiebreak-step{display:flex;gap:9px;padding:8px 0;border-top:1px solid #304258;font-size:.72rem;color:#c4d0de}
 .tiebreak-step b{color:#f0bf62;min-width:18px}
 @media(max-width:760px){.team-compare-head{grid-template-columns:1fr}.research-card{padding:10px}}
+
+
+/* ---------------------------------------------------------
+   CUSTOM FONT SYSTEM
+   Web fonts are loaded from Google Fonts so they render
+   consistently across Mac and Windows when online.
+   --------------------------------------------------------- */
+:root{
+  --font-title:"Philosopher", Georgia, serif;
+  --font-brand:"Advent Pro", Arial, sans-serif;
+  --font-section:"Philosopher", Georgia, serif;
+  --font-description:"Lora", Georgia, serif; /* Cambria-style web-font substitute */
+  --font-team:"Aldrich", Arial, sans-serif;
+  --font-data:"Roboto", Arial, sans-serif; /* replaces platform-specific San Francisco */
+  --font-comparison:"Roboto", Arial, sans-serif;
+  --font-matchup:"Advent Pro", Arial, sans-serif;
+  --font-navigation:"Amaranth", Arial, sans-serif;
+  --font-footer:"Arbutus Slab", Georgia, serif;
+}
+h1{font-family:var(--font-title)!important;letter-spacing:-.025em}
+.brand-eyebrow{font-family:var(--font-brand)!important}
+h2,h3,.panel-header strong,.focus-title{font-family:var(--font-section)!important}
+.subtitle{font-family:var(--font-description)!important}
+.team-cell,.team-cell *, .focus-title,.focus-title .team-name,.rank-conf,.team-compare-head h3{font-family:var(--font-team)!important}
+.research-card h3{font-family:var(--font-comparison)!important}
+.stat-value,.rating-value,.rank-number,.odds,.odds-pill,.impact-badge,.sos-pill,
+.research-table th,.research-table td,table th,table td,.history-bar span,.history-labels,
+.seed-dist-labels,.pick-preview{font-family:var(--font-data)!important;font-variant-numeric:tabular-nums}
+.team-btn,.team-btn *{font-family:var(--font-matchup)!important}
+button,.week-tab,.week-tabs button,.ranking-tabs button{font-family:var(--font-navigation)!important}
+.tag,.tb-badge,.conf-badge,.team-cell .tb-badge{font-family:var(--font-data)!important}
+.scenario-line,.research-card p,.research-card li,.tiebreak-step,.research-muted,.intel-title{font-family:var(--font-data)!important}
+.footer-note{font-family:var(--font-footer)!important}
 
 </style>
 </head>
@@ -2775,3 +2808,6 @@ init();
 </script>
 </body>
 </html>
+
+
+
